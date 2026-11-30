@@ -54,10 +54,18 @@ public class AjudaTeste {
                     atualizar.invoke(null, ajuda.getRootPane());
                     organizar(ajuda);
                     JLabel mensagem = mensagem(ajuda.getContentPane());
+                    JLabel titulo = titulo(ajuda.getContentPane());
                     View texto = (View) mensagem.getClientProperty(BasicHTML.propertyKey);
                     exigir(mensagem.getWidth() > ajuda.getWidth() * 0.75, "Texto não aproveita a largura da ajuda");
                     exigir(texto.getPreferredSpan(View.Y_AXIS) <= mensagem.getHeight() + 2, "Texto da ajuda foi cortado");
                     exigir(!(ajuda.getContentPane() instanceof JScrollPane), "Ajuda recebeu rolagem na janela");
+                    if (modo == 2) {
+                        PaletaAcessibilidade paleta = Acessibilidade.getPaleta();
+                        exigir(titulo != null && titulo.getForeground().equals(paleta.getAviso()),
+                                "Título ATENÇÃO não recebeu a cor de aviso");
+                        exigir(contraste(titulo.getForeground(), paleta.getSuperficie()) >= 4.5,
+                                "Título ATENÇÃO sem contraste no modo Daltonismo");
+                    }
                     if (imagens != null) {
                         imagens.mkdirs();
                         ImageIO.write(imagemBotao, "png", new File(imagens, "Interrogacao-" + modo + ".png"));
@@ -82,6 +90,29 @@ public class AjudaTeste {
             }
         }
         return null;
+    }
+
+    private static JLabel titulo(Container painel) {
+        for (Component campo : painel.getComponents()) {
+            if (campo instanceof JLabel && "ATENÇÃO".equals(((JLabel) campo).getText())) return (JLabel) campo;
+            if (campo instanceof Container) {
+                JLabel encontrado = titulo((Container) campo);
+                if (encontrado != null) return encontrado;
+            }
+        }
+        return null;
+    }
+
+    private static double contraste(Color a, Color b) {
+        double la = luminancia(a), lb = luminancia(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+
+    private static double luminancia(Color cor) {
+        double[] canais = {cor.getRed() / 255.0, cor.getGreen() / 255.0, cor.getBlue() / 255.0};
+        for (int i = 0; i < canais.length; i++) canais[i] = canais[i] <= 0.04045
+                ? canais[i] / 12.92 : Math.pow((canais[i] + 0.055) / 1.055, 2.4);
+        return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2];
     }
 
     private static void organizar(Container painel) {

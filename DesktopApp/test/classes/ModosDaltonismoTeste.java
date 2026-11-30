@@ -14,12 +14,12 @@ import javax.swing.text.JTextComponent;
 public final class ModosDaltonismoTeste {
     public static void main(String[] args) throws Exception {
         if (args.length > 0 && args[0].equals("--gravar")) {
-            SwingUtilities.invokeAndWait(() -> Acessibilidade.setModoDaltonismo(ModoDaltonismo.TRITANOPIA));
-            System.out.println("OK: preferência Tritanopia salva");
+            SwingUtilities.invokeAndWait(() -> Acessibilidade.setModoDaltonismo(ModoDaltonismo.DALTONISMO));
+            System.out.println("OK: preferência Daltonismo salva");
             return;
         }
         if (args.length > 0 && args[0].equals("--ler")) {
-            exigir(Acessibilidade.getModoDaltonismo() == ModoDaltonismo.TRITANOPIA, "Preferência não carregada em nova JVM");
+            exigir(Acessibilidade.getModoDaltonismo() == ModoDaltonismo.DALTONISMO, "Preferência não carregada em nova JVM");
             JFrame[] nova = new JFrame[1];
             SwingUtilities.invokeAndWait(() -> {
                 nova[0] = janela(); nova[0].setContentPane(new JPanel()); nova[0].pack();
@@ -43,7 +43,7 @@ public final class ModosDaltonismoTeste {
                 for (Window janela : Window.getWindows()) janela.dispose();
             }
         });
-        System.out.println("OK: três paletas, todas as transições, múltiplas janelas, seleções, campos desabilitados, combo, menus, alertas, desenhos e baixa visão.");
+        System.out.println("OK: paleta única de daltonismo, transições, múltiplas janelas, seleções, campos desabilitados, combo, menus, alertas, desenhos e baixa visão.");
     }
 
     private static void verificar() throws Exception {
@@ -145,7 +145,7 @@ public final class ModosDaltonismoTeste {
         }
         exigir(tabela.getSelectionBackground().equals(selecaoOriginal) && combo.getRenderer() == renderizadorCombo,
                 "Seleção/renderizador original não restaurado");
-        for (ModoDaltonismo modo : new ModoDaltonismo[]{ModoDaltonismo.PROTANOPIA, ModoDaltonismo.DEUTERANOPIA, ModoDaltonismo.TRITANOPIA}) {
+        for (ModoDaltonismo modo : new ModoDaltonismo[]{ModoDaltonismo.DALTONISMO}) {
             Acessibilidade.setModoDaltonismo(modo);
             TelaAcessibilidade opcoes = new TelaAcessibilidade(janela);
             atualizar(opcoes.getRootPane());
@@ -174,6 +174,8 @@ public final class ModosDaltonismoTeste {
         };
     }
     private static void verificarContraste(PaletaAcessibilidade p) {
+        exigir(p.getPrimaria().equals(new Color(0x6804f6)), "Cor primária do daltonismo incorreta");
+        exigir(p.getInformacao().equals(new Color(0x1f3550)), "Cor secundária do daltonismo incorreta");
         for (Color fundo : new Color[]{p.getPrimaria(), p.getSucesso(), p.getErro(), p.getInformacao(), p.getHover()})
             exigir(contraste(Color.WHITE, fundo) >= 4.5, "Texto de estado sem contraste");
         exigir(contraste(p.getTextoAviso(), p.getAviso()) >= 4.5, "Aviso sem contraste");

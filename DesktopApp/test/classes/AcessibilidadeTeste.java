@@ -71,10 +71,10 @@ public class AcessibilidadeTeste {
     }
 
     private static void verificarPaleta(JButton editar, JButton excluir) {
-        exigir(editar.getBackground().equals(new Color(0, 85, 140))
-                && editar.getForeground().equals(Color.WHITE), "Editar perdeu a paleta azul");
-        exigir(excluir.getBackground().equals(new Color(255, 210, 128))
-                && excluir.getForeground().equals(Color.BLACK), "Excluir perdeu a paleta laranja");
+        exigir(editar.getBackground().equals(new Color(0x6804f6))
+                && editar.getForeground().equals(Color.WHITE), "Editar perdeu a cor #6804F6");
+        exigir(excluir.getBackground().equals(new Color(0x1f3550))
+                && excluir.getForeground().equals(Color.WHITE), "Excluir perdeu a cor #1F3550");
     }
 
     private static void verificarAmpliacao(JButton editar, JButton excluir) {

@@ -47,7 +47,8 @@ public final class LogoDaltonismoTeste {
                     if (modo != ModoDaltonismo.PADRAO) {
                         exigir(mudou, "Logo não acompanhou o modo");
                         PaletaAcessibilidade p = Acessibilidade.getPaleta();
-                        exigir(contraste(p.getLogoBase(), p.getLogoDestaque()) >= 3, "Cores da marca sem separação de luminosidade");
+                        exigir(p.getLogoBase().equals(new Color(0x1f3550)), "Base da logo não usa #1F3550");
+                        exigir(p.getLogoDestaque().equals(new Color(0x6804f6)), "Destaque da logo não usa #6804F6");
                         exigir(contraste(p.getLogoDestaque(), Color.WHITE) >= 4.5, "Logo sem contraste no painel");
                         exigir(contraste(p.getLogoDestaque(), p.getFundo()) >= 4.5, "Logo sem contraste no fundo");
                     }

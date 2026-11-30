@@ -28,9 +28,9 @@ public final class BarraMenuTeste {
                 salvar(original,"original");
                 for(boolean baixa:new boolean[]{false,true}) {
                     Acessibilidade.setBaixaVisaoAtiva(baixa);
-                    for(int modo=0;modo<4;modo++) {
-                        if(modo==3)Acessibilidade.setAltoContrasteAtivo(true);
-                        else Acessibilidade.setModoDaltonismo(ModoDaltonismo.values()[modo+1]);
+                    for(int modo=0;modo<2;modo++) {
+                        if(modo==1)Acessibilidade.setAltoContrasteAtivo(true);
+                        else Acessibilidade.setModoDaltonismo(ModoDaltonismo.DALTONISMO);
                         organizar(janela); BufferedImage imagem=pintar(barra);
                         Color esperado=Acessibilidade.getPaleta().getSuperficie();
                         Color livre=new Color(imagem.getRGB(650,barra.getHeight()/2));

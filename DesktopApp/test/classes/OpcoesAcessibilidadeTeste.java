@@ -34,12 +34,13 @@ public final class OpcoesAcessibilidadeTeste {
             });
             executar(() -> { guardar(janela.getContentPane()); guardar(opcoes.getContentPane()); });
             for (int ciclo=0; ciclo<2; ciclo++) {
-                for (String nome : new String[]{"Baixa visão","Alto contraste","Protanopia","Alto contraste","Deuteranopia","Tritanopia","Padrão"}) {
+                for (String nome : new String[]{"Baixa visão","Alto contraste","Daltonismo","Alto contraste","Daltonismo","Padrão"}) {
                     executar(() -> botao(nome).doClick());
                     executar(() -> {
                         exigir(!(Acessibilidade.isAltoContrasteAtivo() && Acessibilidade.isDaltonismoAtivo()),"Modos incompatíveis simultâneos");
                         exigir(tabela.getModel()==modelo && tabela.getSelectedRow()==0 && campo.getText().equals("Texto preservado"),"Dados ou seleção alterados");
                         verificarLayout(opcoes.getContentPane(),opcoes.getContentPane());
+                        verificarBotoesIguais();
                         salvar(nome);
                         exigir(opcoes.getWidth()<=1366 && opcoes.getHeight()<=728,"Opções ultrapassam a área útil de 1366x768: "+nome+" "+opcoes.getSize());
                         if(nome.equals("Padrão")) verificarRestauracao();
@@ -99,6 +100,14 @@ public final class OpcoesAcessibilidadeTeste {
             }
             if(c instanceof Container)verificarLayout((Container)c,painel);
         }
+    }
+    private static void verificarBotoesIguais() {
+        JButton[] opcoes = {botao("Baixa visão"),botao("Alto contraste"),botao("Padrão"),botao("Daltonismo")};
+        Dimension tamanho = opcoes[0].getSize();
+        for (JButton opcao : opcoes)
+            exigir(opcao.getSize().equals(tamanho),"Botões de opção com tamanhos diferentes: "+opcao.getText()+" "+opcao.getSize()+"/"+tamanho);
+        JButton fechar = botao("Fechar");
+        exigir(tamanho.width < fechar.getWidth(),"Opções não ficaram menores que o botão Fechar");
     }
     private static void salvar(String nome) {
         try {

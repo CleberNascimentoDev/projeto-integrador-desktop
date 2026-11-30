@@ -64,8 +64,8 @@ public class DaltonismoTeste {
         Map<JComponent, Object[]> originais = new IdentityHashMap<>();
         guardar(tela.getContentPane(), originais);
         Dimension tamanho = ((Component) tela).getSize();
-        for (int repeticao = 0; repeticao < 3; repeticao++) {
-            Acessibilidade.setModoDaltonismo(ModoDaltonismo.values()[repeticao + 1]);
+        for (ModoDaltonismo modo : new ModoDaltonismo[]{ModoDaltonismo.DALTONISMO}) {
+            Acessibilidade.setModoDaltonismo(modo);
             atualizar.invoke(null, tela.getRootPane());
             for (Map.Entry<JComponent, Object[]> entrada : originais.entrySet()) {
                 JComponent campo = entrada.getKey();
@@ -131,7 +131,7 @@ public class DaltonismoTeste {
         Acessibilidade.setDaltonismoAtivo(true);
         aplicar.invoke(null, botao);
         botao.setBackground(new Color(192, 1, 1));
-        exigir(botao.getBackground().equals(new Color(255, 210, 128)), "Cor dinâmica não adaptada");
+        exigir(botao.getBackground().equals(Acessibilidade.getPaleta().getExclusao()), "Cor dinâmica não adaptada");
         Acessibilidade.setDaltonismoAtivo(false);
         aplicar.invoke(null, botao);
         exigir(botao.getBackground().equals(new Color(192, 1, 1)), "Última cor original não restaurada");
@@ -159,11 +159,11 @@ public class DaltonismoTeste {
         Acessibilidade.configurarTela(login);
         TelaAcessibilidade opcoes = new TelaAcessibilidade(login);
         try {
-            JButton botao = buscarModo(opcoes.getContentPane(), ModoDaltonismo.PROTANOPIA);
+            JButton botao = buscarModo(opcoes.getContentPane(), ModoDaltonismo.DALTONISMO);
             exigir(botao != null, "Botão daltonismo não encontrado");
             botao.doClick();
-            exigir(painel.getBackground().equals(new Color(248, 245, 238)), "Fundo do login não mudou");
-            exigir(entrar.getBackground().equals(new Color(0, 85, 140)), "Botão Entrar não mudou");
+            exigir(painel.getBackground().equals(new Color(0xf3efff)), "Fundo do login não mudou");
+            exigir(entrar.getBackground().equals(new Color(0x6804f6)), "Botão Entrar não mudou");
             exigir(contraste(entrar.getForeground(), entrar.getBackground()) >= 4.5, "Entrar sem contraste");
             exigir(botao.getIcon() != null, "Botão não confirmou ativação");
             buscarModo(opcoes.getContentPane(), ModoDaltonismo.PADRAO).doClick();

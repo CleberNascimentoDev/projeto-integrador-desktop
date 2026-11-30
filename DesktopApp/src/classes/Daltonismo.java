@@ -176,11 +176,13 @@ public final class Daltonismo {
         if (campo instanceof JMenuItem) return paleta.getTexto();
         if (campo instanceof AbstractButton && ((AbstractButton) campo).isContentAreaFilled()
                 && !(campo instanceof JCheckBox) && !(campo instanceof JRadioButton)) return paleta.getTexto(papel(campo, fundo));
+        // Em títulos, a cor representa o aviso sobre uma superfície clara. getTextoAviso()
+        // é reservado ao texto desenhado dentro de um fundo preenchido com getAviso().
         if (campo.getClientProperty("acessibilidade.papel") == Papel.AVISO)
-            return Acessibilidade.isAltoContrasteAtivo() ? paleta.getAviso() : paleta.getTextoAviso();
+            return paleta.getAviso();
         if (campo instanceof JLabel && "*".equals(((JLabel) campo).getText())) return paleta.getErro();
         if (vermelho(frente)) return paleta.getErro();
-        if (amarelo(frente)) return Acessibilidade.isAltoContrasteAtivo() ? paleta.getAviso() : paleta.getTextoAviso();
+        if (amarelo(frente)) return paleta.getAviso();
         return verde(frente) ? paleta.getSucesso() : paleta.getTexto();
     }
     private static Border adaptarBorda(Border borda) {

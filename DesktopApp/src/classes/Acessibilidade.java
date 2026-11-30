@@ -44,8 +44,14 @@ public final class Acessibilidade {
         catch (SecurityException e) { return false; }
     }
     private static ModoDaltonismo carregarModoDaltonismo() {
-        try { return preferencias == null ? ModoDaltonismo.PADRAO
-                : ModoDaltonismo.valueOf(preferencias.get("modoDaltonismo", "PADRAO")); }
+        try {
+            if (preferencias == null) return ModoDaltonismo.PADRAO;
+            String modoSalvo = preferencias.get("modoDaltonismo", "PADRAO");
+            // Migra automaticamente instalações que ainda tenham um dos três modos antigos.
+            if ("PROTANOPIA".equals(modoSalvo) || "DEUTERANOPIA".equals(modoSalvo)
+                    || "TRITANOPIA".equals(modoSalvo)) return ModoDaltonismo.DALTONISMO;
+            return ModoDaltonismo.valueOf(modoSalvo);
+        }
         catch (IllegalArgumentException | SecurityException e) { return ModoDaltonismo.PADRAO; }
     }
     public static void setBaixaVisaoAtiva(boolean ativo) {
@@ -61,7 +67,7 @@ public final class Acessibilidade {
         aplicarPreferencias(baixaVisaoAtiva, ativo, ativo ? ModoDaltonismo.PADRAO : modoDaltonismo);
     }
     public static void setDaltonismoAtivo(boolean ativo) {
-        setModoDaltonismo(ativo ? ModoDaltonismo.PROTANOPIA : ModoDaltonismo.PADRAO);
+        setModoDaltonismo(ativo ? ModoDaltonismo.DALTONISMO : ModoDaltonismo.PADRAO);
     }
     public static void setModoDaltonismo(ModoDaltonismo modo) {
         java.util.Objects.requireNonNull(modo, "Modo de daltonismo obrigatório");

@@ -32,29 +32,23 @@ public final class PaletaAcessibilidade {
         borda = altoContraste ? Color.WHITE : new Color(104, 116, 130);
         desabilitado = altoContraste ? new Color(32, 32, 32) : new Color(230, 233, 238);
         textoDesabilitado = altoContraste ? new Color(191, 191, 191) : new Color(64, 64, 64);
-        exclusao = altoContraste ? Color.BLACK : primaria == 0x6e2455 ? new Color(237, 199, 217) : new Color(255, 210, 128);
-        textoExclusao = altoContraste ? Color.WHITE : Color.BLACK;
-        textoAviso = altoContraste ? Color.BLACK : new Color(83, 49, 0);
+        boolean daltonismo = primaria == 0x6804f6;
+        exclusao = altoContraste ? Color.BLACK : daltonismo ? new Color(0x1f3550) : new Color(255, 210, 128);
+        textoExclusao = altoContraste || daltonismo ? Color.WHITE : Color.BLACK;
+        textoAviso = altoContraste ? Color.BLACK : daltonismo ? Color.WHITE : new Color(83, 49, 0);
     }
 
     public static PaletaAcessibilidade paraModo(ModoDaltonismo modo) {
         return switch (modo) {
             case PADRAO -> PADRAO;
-            case PROTANOPIA -> PROTANOPIA;
-            case DEUTERANOPIA -> DEUTERANOPIA;
-            case TRITANOPIA -> TRITANOPIA;
+            case DALTONISMO -> DALTONISMO;
         };
     }
     private static final PaletaAcessibilidade PADRAO = new PaletaAcessibilidade(
             0x1f3550, 0x0bb08e, 0xffc107, 0xc00101, 0x113052, 0xe9f3ff, 0xe9f3ff, 0x1d2d44);
-    // Azul/âmbar com diferenças de luminosidade para os eixos vermelho/verde.
-    private static final PaletaAcessibilidade PROTANOPIA = new PaletaAcessibilidade(
-            0x00558c, 0x285870, 0xffd280, 0x713e00, 0x00558c, 0xf8f5ee, 0xe4edf4, 0x1d2d44);
-    private static final PaletaAcessibilidade DEUTERANOPIA = new PaletaAcessibilidade(
-            0x41417d, 0x22566a, 0xffd280, 0x6f3c00, 0x41417d, 0xf3f3f8, 0xe8e8f3, 0x30305b);
-    // Ameixa/neutros: avisos e estados não dependem da oposição azul/amarelo.
-    private static final PaletaAcessibilidade TRITANOPIA = new PaletaAcessibilidade(
-            0x6e2455, 0x245a49, 0xe5ddd9, 0x7a3038, 0x6e2455, 0xf7f3f5, 0xeee3ea, 0x582044);
+    // Um único modo: violeta para ações e azul-escuro para os demais estados semânticos.
+    private static final PaletaAcessibilidade DALTONISMO = new PaletaAcessibilidade(
+            0x6804f6, 0x1f3550, 0x1f3550, 0x6804f6, 0x1f3550, 0xf3efff, 0x1f3550, 0xffffff);
     private static final PaletaAcessibilidade ALTO_CONTRASTE = new PaletaAcessibilidade(
             0x000000, 0xffffff, 0xffff00, 0xffffff, 0xffffff, 0x000000, 0x000000, 0xffffff, true);
     public static PaletaAcessibilidade altoContraste() { return ALTO_CONTRASTE; }
@@ -81,12 +75,12 @@ public final class PaletaAcessibilidade {
     public Color getTextoAviso() { return textoAviso; }
     public Color getBadge() { return badge; }
     public Color getTextoBadge() { return textoBadge; }
-    public Color getLogoBase() { return altoContraste ? Color.WHITE : new Color(7, 31, 64); }
+    public Color getLogoBase() {
+        return altoContraste ? Color.WHITE : this == DALTONISMO ? new Color(0x1f3550) : new Color(7, 31, 64);
+    }
     public Color getLogoDestaque() {
         if (altoContraste) return Color.YELLOW;
-        if (this == PROTANOPIA) return new Color(152, 96, 0);
-        if (this == DEUTERANOPIA) return new Color(154, 98, 0);
-        if (this == TRITANOPIA) return new Color(150, 88, 112);
+        if (this == DALTONISMO) return new Color(0x6804f6);
         return new Color(11, 176, 142);
     }
     public Color getCor(Papel papel) {

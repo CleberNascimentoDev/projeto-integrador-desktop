@@ -52,9 +52,10 @@ public final class IconeImagem implements Icon {
         if (logo && Acessibilidade.isPaletaAdaptada()) {
             String variante = Acessibilidade.isAltoContrasteAtivo() ? "alto-contraste"
                     : Acessibilidade.getModoDaltonismo().name().toLowerCase(java.util.Locale.ROOT);
-            atual = imagensAdaptadas.computeIfAbsent(variante, nome -> new ImageIcon(
-                    java.util.Objects.requireNonNull(IconeImagem.class.getResource(
-                            recurso.replace(".png", "-" + nome + ".png")), "Logo adaptada não encontrada")).getImage());
+            atual = imagensAdaptadas.computeIfAbsent(variante, nome -> Acessibilidade.isAltoContrasteAtivo()
+                    ? new ImageIcon(java.util.Objects.requireNonNull(IconeImagem.class.getResource(
+                            recurso.replace(".png", "-" + nome + ".png")), "Logo adaptada não encontrada")).getImage()
+                    : adaptarLogo(Acessibilidade.getPaleta()));
         } else if (!logo && Acessibilidade.isAltoContrasteAtivo()) {
             if (imagemAltoContraste == null) imagemAltoContraste = adaptarImagem(PaletaAcessibilidade.altoContraste());
             atual = imagemAltoContraste;
@@ -63,12 +64,25 @@ public final class IconeImagem implements Icon {
         g.dispose();
     }
 
-    /** Somente ícones legados são adaptados em memória; logos vêm dos PNGs em images. */
+    /** Recolore a identidade visual preservando desenho, transparência e dimensões. */
+    private BufferedImage adaptarLogo(PaletaAcessibilidade paleta) {
+        BufferedImage original = copiarImagem();
+        for (int y = 0; y < original.getHeight(); y++) {
+            for (int x = 0; x < original.getWidth(); x++) {
+                int pixel = original.getRGB(x, y);
+                if ((pixel >>> 24) == 0) continue;
+                Color cor = new Color(pixel, true);
+                Color adaptada = cor.getGreen() > cor.getRed() && cor.getGreen() > cor.getBlue()
+                        ? paleta.getLogoDestaque() : paleta.getLogoBase();
+                original.setRGB(x, y, (pixel & 0xff000000) | (adaptada.getRGB() & 0x00ffffff));
+            }
+        }
+        return original;
+    }
+
+    /** Ícones legados continuam adaptados em memória no alto contraste. */
     private BufferedImage adaptarImagem(PaletaAcessibilidade paleta) {
-        BufferedImage original = new BufferedImage(imagem.getWidth(null), imagem.getHeight(null), BufferedImage.TYPE_INT_ARGB);
-        Graphics2D desenho = original.createGraphics();
-        desenho.drawImage(imagem, 0, 0, null);
-        desenho.dispose();
+        BufferedImage original = copiarImagem();
         for (int y = 0; y < original.getHeight(); y++) {
             for (int x = 0; x < original.getWidth(); x++) {
                 int pixel = original.getRGB(x, y);
@@ -79,6 +93,14 @@ public final class IconeImagem implements Icon {
                 original.setRGB(x, y, (pixel & 0xff000000) | (adaptada.getRGB() & 0x00ffffff));
             }
         }
+        return original;
+    }
+
+    private BufferedImage copiarImagem() {
+        BufferedImage original = new BufferedImage(imagem.getWidth(null), imagem.getHeight(null), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D desenho = original.createGraphics();
+        desenho.drawImage(imagem, 0, 0, null);
+        desenho.dispose();
         return original;
     }
 }

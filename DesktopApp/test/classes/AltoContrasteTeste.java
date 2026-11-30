@@ -16,7 +16,7 @@ public final class AltoContrasteTeste {
     public static void main(String[] args) throws Exception {
         if (args.length > 0 && args[0].equals("--gravar")) {
             SwingUtilities.invokeAndWait(() -> {
-                Acessibilidade.setModoDaltonismo(ModoDaltonismo.TRITANOPIA);
+                Acessibilidade.setModoDaltonismo(ModoDaltonismo.DALTONISMO);
                 Acessibilidade.setAltoContrasteAtivo(true);
             });
             System.out.println("OK: alto contraste exclusivo salvo"); return;
